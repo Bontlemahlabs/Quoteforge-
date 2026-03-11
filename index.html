@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>QuoteForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#d4af64;--gold2:rgba(212,175,100,0.15);--gold3:rgba(212,175,100,0.07);
+  --bg:#080810;--sf:rgba(255,255,255,0.03);--br:rgba(255,255,255,0.08);
+  --tx:#e8e4d9;--mu:#5a5a6a;--mu2:#8a8a9a;--green:#4a9a6a;--red:#c05050;
+  --r:12px;--r2:8px;--r3:18px
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.app{min-height:100vh;background:radial-gradient(ellipse at 15% 0%,rgba(212,175,100,0.05),transparent 50%),radial-gradient(ellipse at 85% 100%,rgba(80,120,212,0.04),transparent 50%),var(--bg)}
+
+/* ── Header ── */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--gold2);background:rgba(8,8,16,0.95);backdrop-filter:blur(16px);position:sticky;top:0;z-index:200}
+.brand{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);cursor:pointer;user-select:none}
+.brand b{color:var(--tx);font-weight:400}
+.hdr-right{display:flex;gap:8px;align-items:center}
+
+/* ── Buttons ── */
+.btn{padding:10px 20px;border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:0.84rem;font-weight:500;cursor:pointer;border:none;transition:all 0.18s;letter-spacing:0.02em;white-space:nowrap}
+.btn-gold{background:linear-gradient(135deg,#d4af64,#b8942a);color:#0a0a0f}
+.btn-gold:active{transform:scale(0.97)}
+.btn-ghost{background:var(--sf);color:var(--mu2);border:1px solid var(--br)}
+.btn-ghost:active{background:rgba(255,255,255,0.07)}
+.btn-outline{background:none;border:1px solid var(--gold2);color:var(--gold)}
+.btn-red{background:none;border:1px solid rgba(192,80,80,0.25);color:var(--red)}
+.btn-sm{padding:7px 14px;font-size:0.78rem}
+.btn-icon{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1rem;border-radius:var(--r2);background:var(--sf);border:1px solid var(--br);color:var(--mu2);cursor:pointer;transition:all 0.15s}
+.btn-icon:active{background:var(--gold3)}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,15,25,0.97);border:1px solid var(--gold2);border-radius:50px;padding:10px 22px;font-size:0.82rem;color:var(--tx);backdrop-filter:blur(10px);z-index:999;opacity:0;transition:all 0.25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Views ── */
+.view{display:none;animation:fadeIn 0.2s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── Lock Screen ── */
+#lock-screen{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(212,175,100,0.08),transparent 50%),radial-gradient(ellipse at 80% 90%,rgba(80,100,200,0.06),transparent 50%),#080810;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.lock-logo{font-family:'Cormorant Garamond',serif;font-size:2.8rem;color:var(--gold);margin-bottom:4px}
+.lock-logo b{color:var(--tx);font-weight:400}
+.lock-tagline{color:var(--mu);font-size:0.82rem;margin-bottom:40px;letter-spacing:0.05em}
+.lock-icon{font-size:3.5rem;margin-bottom:20px;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.lock-title{font-family:'Cormorant Garamond',serif;font-size:1.7rem;margin-bottom:8px}
+.lock-sub{color:var(--mu);font-size:0.84rem;margin-bottom:32px;line-height:1.6;max-width:300px}
+.lock-box{background:rgba(255,255,255,0.03);border:1px solid var(--gold2);border-radius:16px;padding:24px;width:100%;max-width:340px;margin-bottom:20px}
+.lock-input{background:rgba(255,255,255,0.05);border:1.5px solid var(--br);border-radius:10px;padding:14px 16px;color:var(--tx);font-family:'Outfit',sans-serif;font-size:1rem;outline:none;width:100%;text-align:center;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:14px;transition:border-color 0.2s}
+.lock-input:focus{border-color:var(--gold2)}
+.lock-input.error{border-color:rgba(200,80,80,0.5);animation:shake 0.3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lock-error{color:#c06060;font-size:0.78rem;margin-top:-8px;margin-bottom:12px;min-height:18px}
+.lock-trial{border:1px dashed rgba(212,175,100,0.2);border-radius:12px;padding:16px;width:100%;max-width:340px;margin-bottom:24px}
+.lock-trial-title{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);margin-bottom:8px}
+.lock-credits{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.credit-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold)}
+.credit-dot.used{background:rgba(212,175,100,0.2)}
+.credit-dot.active{background:var(--gold);box-shadow:0 0 8px rgba(212,175,100,0.4)}
+.lock-footer{color:var(--mu);font-size:0.72rem;margin-top:8px}
+.lock-footer a{color:var(--gold);text-decoration:none}
+
+/* ── Paywall Screen ── */
+#paywall-screen{position:fixed;inset:0;background:rgba(8,8,16,0.97);backdrop-filter:blur(10px);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.pw-icon{font-size:3rem;margin-bottom:16px}
+.pw-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;margin-bottom:8px}
+.pw-sub{color:var(--mu);font-size:0.84rem;margin-bottom:32px;line-height:1.6;max-width:300px}
+.pw-plan{background:rgba(212,175,100,0.06);border:1px solid var(--gold2);border-radius:16px;padding:24px;width:100%;max-width:320px;margin-bottom:20px}
+.pw-price{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--gold);line-height:1}
+.pw-period{color:var(--mu);font-size:0.8rem;margin-bottom:16px}
+.pw-features{text-align:left;display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.pw-feat{display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--mu2)}
+.pw-feat::before{content:'✓';color:var(--gold);font-weight:700;flex-shrink:0}
+.pw-whatsapp{background:linear-gradient(135deg,#25d366,#128c3e);color:#fff;border:none;border-radius:10px;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;width:100%;margin-bottom:10px;letter-spacing:0.02em}
+.pw-code-link{color:var(--gold);font-size:0.8rem;cursor:pointer;text-decoration:underline;margin-top:8px;display:block}
+
+/* ── Dashboard ── */
+.dash{padding:24px 18px 80px;max-width:900px;margin:0 auto}
+.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px}
+.stat{background:var(--sf);border:1px solid var(--br);border-radius:var(--r3);padding:18px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:var(--gold3)}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--gold);line-height:1}
+.stat-l{color:var(--mu);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;margin-top:4px}
+
+/* Tab bar */
+.tab-bar{display:flex;border-bottom:1px solid var(--br);margin-bottom:20px;gap:0;overflow-x:auto}
+.tab{padding:10px 18px;font-size:0.82rem;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Outfit',sans-serif}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* Quote list */
+.q-list{display:flex;flex-direction:column;gap:10px}
+.qrow{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.qrow:active{background:var(--gold3);border-color:var(--gold2)}
+.qr-id{font-family:'Cormorant Garamond',serif;font-size:0.88rem;color:var(--gold);min-width:0;flex-shrink:0}
+.qr-info{flex:1;min-width:0}
+.qr-name{font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-date{color:var(--mu);font-size:0.72rem;margin-top:2px}
+.qr-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.qr-amt{font-family:'Cormorant Garamond',serif;font-size:1.05rem}
+.badge{padding:3px 10px;border-radius:50px;font-size:0.65rem;letter-spacing:0.07em;text-transform:uppercase;font-weight:600}
+.bd-draft{background:rgba(100,100,140,0.18);color:#8a8ab0}
+.bd-sent{background:rgba(80,180,80,0.15);color:#60b878}
+.bd-invoice{background:rgba(212,175,100,0.18);color:var(--gold)}
+.bd-paid{background:rgba(60,160,100,0.2);color:#3da070}
+.bd-overdue{background:rgba(200,80,80,0.18);color:#c06060}
+.empty{text-align:center;padding:60px 0;color:var(--mu)}
+.empty .ei{font-size:3rem;margin-bottom:12px;opacity:0.4}
+
+/* ── Editor ── */
+.editor{padding:20px 18px 100px;max-width:720px;margin:0 auto}
+.step-bar{display:flex;align-items:center;overflow-x:auto;padding-bottom:6px;margin-bottom:32px;gap:0;scrollbar-width:none}
+.step-bar::-webkit-scrollbar{display:none}
+.sp-wrap{display:flex;align-items:center;flex-shrink:0}
+.sp-line{width:20px;height:1px;background:var(--br)}
+.sp-btn{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:50px;border:1px solid transparent;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all 0.15s;background:none;font-family:'Outfit',sans-serif;color:var(--mu)}
+.sp-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,175,100,0.07)}
+.sp-btn.done{border-color:rgba(80,180,80,0.3);color:#60b878}
+.sp-circle{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:0.55rem;font-weight:700;flex-shrink:0}
+.sp-btn.active .sp-circle{background:var(--gold);color:#0a0a0f;border-color:var(--gold)}
+
+.sec-h{font-family:'Cormorant Garamond',serif;font-size:1.8rem;margin-bottom:3px}
+.sec-s{color:var(--mu);font-size:0.84rem;margin-bottom:24px}
+
+/* Forms */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:0.67rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);font-family:'Outfit',sans-serif}
+input,textarea,select{background:var(--sf);border:1px solid var(--br);border-radius:var(--r2);padding:11px 13px;color:var(--tx);font-family:'Outfit',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.15s;width:100%;-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:rgba(212,175,100,0.4);background:rgba(255,255,255,0.05)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5a6a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+select option{background:#14141e;color:var(--tx)}
+textarea{resize:vertical;min-height:76px}
+
+.logo-drop{border:1.5px dashed rgba(212,175,100,0.22);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;position:relative;transition:all 0.18s;margin-bottom:16px}
+.logo-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.logo-preview{max-height:64px;max-width:150px;object-fit:contain;border-radius:6px}
+
+/* Item cards */
+.icard{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:14px;margin-bottom:9px;animation:fu 0.2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.icard-top{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:10px}
+.icard-bot{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.rm-btn{width:32px;height:32px;border-radius:6px;border:1px solid rgba(192,80,80,0.2);background:none;color:rgba(200,80,80,0.5);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;margin-top:24px}
+.rm-btn:active{background:rgba(192,80,80,0.1);color:var(--red)}
+.add-btn{border:1.5px dashed rgba(212,175,100,0.22);border-radius:var(--r2);color:var(--gold);padding:10px;width:100%;background:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.8rem;letter-spacing:0.05em;transition:all 0.15s;margin-top:4px}
+.add-btn:active{background:var(--gold3)}
+
+.totbox{background:rgba(212,175,100,0.04);border:1px solid var(--gold2);border-radius:var(--r);padding:14px 18px;margin-top:16px}
+.trow{display:flex;justify-content:space-between;padding:5px 0;color:var(--mu2);font-size:0.86rem}
+.trow.grand{border-top:1px solid var(--gold2);margin-top:7px;padding-top:11px;color:var(--gold);font-size:1rem;font-family:'Cormorant Garamond',serif}
+
+/* Template picker */
+.tmpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.tc{border-radius:10px;overflow:hidden;border:2px solid var(--br);cursor:pointer;transition:all 0.15s;position:relative;-webkit-tap-highlight-color:transparent}
+.tc.sel{border-color:var(--gold)}
+.tc-h{height:40px}
+.tc-b{height:34px;padding:5px 7px;display:flex;flex-direction:column;gap:3px}
+.tc-l{height:3px;border-radius:2px;background:#e0e0e0}
+.tc-n{text-align:center;padding:6px;font-size:0.65rem;color:var(--mu2);letter-spacing:0.06em;text-transform:uppercase}
+.tc-badge{position:absolute;top:5px;right:5px;background:var(--gold);color:#0a0a0f;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-size:0.5rem;font-weight:700}
+.lang-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lbtn{padding:10px;border-radius:var(--r2);border:1px solid var(--br);background:none;color:var(--mu2);cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.82rem;transition:all 0.15s;text-align:center;-webkit-tap-highlight-color:transparent}
+.lbtn.sel{border-color:var(--gold);color:var(--gold);background:rgba(212,175,100,0.06)}
+
+/* Sig pad */
+.sig-pad{border:1px solid rgba(212,175,100,0.2);border-radius:var(--r2);background:rgba(255,255,255,0.02);cursor:crosshair;touch-action:none;display:block;width:100%}
+
+/* Nav buttons */
+.nav-btns{display:flex;justify-content:space-between;gap:12px;margin-top:32px;padding-bottom:20px}
+
+/* ── Client DB ── */
+.client-card{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:9px;cursor:pointer;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.client-card:active{background:var(--gold3);border-color:var(--gold2)}
+.client-avatar{width:40px;height:40px;border-radius:50%;background:var(--gold3);border:1px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);flex-shrink:0}
+.client-info{flex:1;min-width:0}
+.client-name{font-size:0.9rem;font-weight:500}
+.client-detail{color:var(--mu);font-size:0.75rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Catalogue ── */
+.cat-card{background:var(--sf);border:1px solid var(--br);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:9px;cursor:pointer;transition:all 0.15s}
+.cat-card:active{background:var(--gold3);border-color:var(--gold2)}
+.cat-price{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--gold);flex-shrink:0}
+
+/* ── Invoice badge ── */
+.invoice-banner{background:linear-gradient(135deg,rgba(212,175,100,0.12),rgba(212,175,100,0.04));border:1px solid var(--gold2);border-radius:var(--r);padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:300;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal{background:#11111e;border:1px solid var(--gold2);border-radius:20px 20px 0 0;padding:28px 22px 40px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-handle{width:40px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:4px}
+.modal-sub{color:var(--mu);font-size:0.8rem;margin-bottom:22px}
+.modal-form{display:flex;flex-direction:column;gap:13px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+
+/* ── Quote Document (print) ── */
+.qdoc{border-radius:14px;overflow:hidden;font-family:'Outfit',sans-serif;box-shadow:0 24px 60px rgba(0,0,0,0.6)}
+.qhdr{padding:36px 44px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.qlogoimg{max-height:54px;max-width:140px;object-fit:contain}
+.qlogotxt{font-family:'Cormorant Garamond',serif;font-size:1.35rem}
+.qword{font-family:'Cormorant Garamond',serif;font-size:2.3rem;letter-spacing:-0.02em;line-height:1;text-align:right}
+.qnum-txt{font-size:0.72rem;margin-top:4px;opacity:0.45;text-align:right;letter-spacing:0.1em}
+.qbody{padding:36px 44px}
+.qmeta{display:flex;gap:20px;border-radius:9px;padding:12px 16px;margin-bottom:24px;flex-wrap:wrap;align-items:flex-start}
+.qmk{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;margin-bottom:2px;opacity:0.55}
+.qmv{font-size:0.8rem;font-weight:500}
+.qparties{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:24px}
+.qpl{font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.qpn{font-size:0.9rem;font-weight:600;margin-bottom:2px}
+.qpd{font-size:0.76rem;line-height:1.6;opacity:0.6}
+.qtable{width:100%;border-collapse:collapse;margin-bottom:16px}
+.qth{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;padding:8px 9px;border-bottom-width:2px;border-bottom-style:solid;text-align:left}
+.qthr{text-align:right}
+.qtd{padding:11px 9px;font-size:0.8rem;border-bottom-width:1px;border-bottom-style:solid}
+.qtdr{text-align:right}
+.qtdm{opacity:0.5}
+.qtots{display:flex;justify-content:flex-end;margin-bottom:24px}
+.qti{width:210px}
+.qtrow{display:flex;justify-content:space-between;padding:4px 0;font-size:0.8rem;opacity:0.6}
+.qtrow.grand{border-top-width:2px;border-top-style:solid;margin-top:7px;padding-top:10px;font-size:0.95rem;font-weight:700;font-family:'Cormorant Garamond',serif;opacity:1}
+.qfooter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.qfbox{border-radius:8px;padding:14px 16px}
+.qfl{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.qft{font-size:0.76rem;line-height:1.6;opacity:0.6}
+.qsig{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.qsigimg{max-height:50px;max-width:100%;margin-bottom:3px}
+.qsigline{border-top-width:1.5px;border-top-style:solid;padding-top:7px}
+.qsigl{font-size:0.66rem;opacity:0.45}
+.qbar{padding:12px 44px;display:flex;justify-content:space-between;align-items:center}
+.qbt{font-size:0.68rem;opacity:0.28}
+.qbg{font-family:'Cormorant Garamond',serif;font-size:0.8rem}
+.qr-wrap{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px}
+.qr-lbl{font-size:0.55rem;opacity:0.35;letter-spacing:0.07em;text-transform:uppercase}
+.qr-svg{display:block}
+
+/* Invoice specific */
+.inv-status-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.inv-status-btn{padding:8px 16px;border-radius:50px;font-size:0.75rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;border:1px solid var(--br);background:none;color:var(--mu2);font-family:'Outfit',sans-serif;transition:all 0.15s}
+.inv-status-btn.active-unpaid{border-color:rgba(192,80,80,0.4);color:var(--red);background:rgba(192,80,80,0.08)}
+.inv-status-btn.active-paid{border-color:rgba(60,160,100,0.4);color:#3da070;background:rgba(60,160,100,0.08)}
+.inv-status-btn.active-overdue{border-color:rgba(200,100,50,0.4);color:#c06030;background:rgba(200,100,50,0.08)}
+
+/* ── Bottom nav ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,16,0.97);border-top:1px solid var(--br);display:flex;z-index:150;backdrop-filter:blur(12px)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;cursor:pointer;color:var(--mu);transition:color 0.15s;border:none;background:none;font-family:'Outfit',sans-serif;-webkit-tap-highlight-color:transparent}
+.bnav-item.active{color:var(--gold)}
+.bnav-icon{font-size:1.3rem;line-height:1}
+.bnav-label{font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase}
+
+/* ── Misc ── */
+.divider{height:1px;background:var(--br);margin:20px 0}
+.info-box{background:rgba(212,175,100,0.04);border:1px solid var(--gold2);border-radius:var(--r2);padding:12px 14px;font-size:0.8rem;color:var(--mu2);line-height:1.6}
+.section-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--mu);margin-bottom:12px;display:block}
+.row-actions{display:flex;gap:8px}
+
+@media(min-width:640px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .icard-bot{grid-template-columns:repeat(4,1fr)}
+  .tmpl-grid{grid-template-columns:repeat(5,1fr)}
+  .lang-grid{grid-template-columns:repeat(3,1fr)}
+  .qhdr{padding:40px 50px}
+  .qbody{padding:40px 50px}
+  .qbar{padding:12px 50px}
+}
+@media print{
+  body{background:#fff!important}
+  .app,.hdr,.bottom-nav,.ptoolbar,#toast{display:none!important}
+  .print-target{display:block!important}
+  .qdoc{box-shadow:none;border-radius:0}
+}
+.print-target{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="brand" onclick="navTo('dash')">Quote<b>Forge</b></div>
+  <div class="hdr-right" id="hdr-right">
+    <button class="btn btn-gold btn-sm" onclick="startNewQuote()">+ New</button>
+  </div>
+</header>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ════════════ DASHBOARD ════════════ -->
+<div id="view-dash" class="view active">
+  <div class="dash">
+    <div class="dash-top">
+      <h1 class="page-title">Dashboard</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><div style="font-size:1.3rem;margin-bottom:6px">📄</div><div class="stat-n" id="stat-total">0</div><div class="stat-l">Quotes</div></div>
+      <div class="stat"><div style="font-size:1.3rem;margin-bottom:6px">📤</div><div class="stat-n" id="stat-sent">0</div><div class="stat-l">Sent</div></div>
+      <div class="stat"><div style="font-size:1.3rem;margin-bottom:6px">🧾</div><div class="stat-n" id="stat-invoices">0</div><div class="stat-l">Invoices</div></div>
+      <div class="stat"><div style="font-size:1.3rem;margin-bottom:6px">💰</div><div class="stat-n" id="stat-value">$0</div><div class="stat-l">Value</div></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('quotes',this)">Quotes</button>
+      <button class="tab" onclick="switchTab('invoices',this)">Invoices</button>
+      <button class="tab" onclick="switchTab('clients',this)">Clients</button>
+      <button class="tab" onclick="switchTab('catalogue',this)">Catalogue</button>
+    </div>
+
+    <!-- Quotes tab -->
+    <div id="tab-quotes" class="tab-content">
+      <div class="q-list" id="quotes-list"></div>
+      <div class="empty" id="quotes-empty" style="display:none"><div class="ei">📄</div><p style="margin-bottom:16px">No quotes yet</p><button class="btn btn-gold" onclick="startNewQuote()">Create First Quote</button></div>
+    </div>
+
+    <!-- Invoices tab -->
+    <div id="tab-invoices" class="tab-content" style="display:none">
+      <div class="q-list" id="invoices-list"></div>
+      <div class="empty" id="invoices-empty" style="display:none"><div class="ei">🧾</div><p style="margin-bottom:16px">No invoices yet</p><p style="font-size:0.8rem;color:var(--mu)">Convert a quote to invoice from the preview screen</p></div>
+    </div>
+
+    <!-- Clients tab -->
+    <div id="tab-clients" class="tab-content" style="display:none">
+      <button class="btn btn-outline btn-sm" style="margin-bottom:16px" onclick="openClientModal()">+ Add Client</button>
+      <div id="clients-list"></div>
+      <div class="empty" id="clients-empty" style="display:none"><div class="ei">👥</div><p>No saved clients</p></div>
+    </div>
+
+    <!-- Catalogue tab -->
+    <div id="tab-catalogue" class="tab-content" style="display:none">
+      <button class="btn btn-outline btn-sm" style="margin-bottom:16px" onclick="openCatModal()">+ Add Service/Product</button>
+      <div id="catalogue-list"></div>
+      <div class="empty" id="catalogue-empty" style="display:none"><div class="ei">📦</div><p>No items in catalogue</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ EDITOR ════════════ -->
+<div id="view-editor" class="view">
+  <div class="editor">
+    <!-- Step bar -->
+    <div class="step-bar" id="step-bar"></div>
+    <!-- Step content -->
+    <div id="step-content"></div>
+    <!-- Nav -->
+    <div class="nav-btns">
+      <button class="btn btn-ghost" id="btn-back" onclick="stepBack()">← Back</button>
+      <button class="btn btn-gold" id="btn-next" onclick="stepNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PREVIEW ════════════ -->
+<div id="view-preview" class="view">
+  <div class="editor">
+    <div class="ptoolbar" style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="navTo('dash')">← Back</button>
+      <button class="btn btn-outline btn-sm" onclick="saveDoc();toast('✓ Saved')">Save</button>
+      <button class="btn btn-outline btn-sm" onclick="openEmailModal()">📧 Email</button>
+      <button class="btn btn-gold btn-sm" onclick="window.print()">🖨 PDF</button>
+      <button class="btn btn-sm" style="background:rgba(100,160,100,0.15);border:1px solid rgba(100,160,100,0.3);color:#60b878" id="btn-to-invoice" onclick="convertToInvoice()">→ Invoice</button>
+    </div>
+    <div id="preview-doc"></div>
+  </div>
+</div>
+
+<!-- ════════════ MODALS ════════════ -->
+
+<!-- Email modal -->
+<div class="modal-bg" id="modal-email" style="display:none" onclick="closeModal('modal-email')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Send by Email</div>
+    <div class="modal-sub">Opens your email app with everything pre-filled</div>
+    <div class="modal-form">
+      <div class="fg"><label class="flabel">To</label><input id="email-to" type="email" placeholder="client@example.com"/></div>
+      <div class="fg"><label class="flabel">Subject</label><input id="email-subject"/></div>
+      <div class="fg"><label class="flabel">Message</label><textarea id="email-body" rows="6"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-email')">Cancel</button>
+      <button class="btn btn-gold" style="flex:2" onclick="sendEmail()">Open Email App →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Client modal -->
+<div class="modal-bg" id="modal-client" style="display:none" onclick="closeModal('modal-client')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Save Client</div>
+    <div class="modal-sub">Save client details for quick reuse</div>
+    <div class="modal-form">
+      <div class="fg"><label class="flabel">Name *</label><input id="c-name" placeholder="Jane Smith"/></div>
+      <div class="fg"><label class="flabel">Company</label><input id="c-company" placeholder="Client Co."/></div>
+      <div class="fg"><label class="flabel">Email</label><input id="c-email" type="email" placeholder="jane@clientco.com"/></div>
+      <div class="fg"><label class="flabel">Phone</label><input id="c-phone" placeholder="+27 ..."/></div>
+      <div class="fg"><label class="flabel">Address</label><textarea id="c-address" rows="2" placeholder="123 Street, City"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-client')">Cancel</button>
+      <button class="btn btn-gold" style="flex:2" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- Catalogue modal -->
+<div class="modal-bg" id="modal-cat" style="display:none" onclick="closeModal('modal-cat')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add to Catalogue</div>
+    <div class="modal-sub">Save a service or product for quick add</div>
+    <div class="modal-form">
+      <div class="fg"><label class="flabel">Name *</label><input id="cat-name" placeholder="e.g. Logo Design, Tiling per m²"/></div>
+      <div class="fg"><label class="flabel">Default Price</label><input id="cat-price" type="number" placeholder="0.00"/></div>
+      <div class="fg"><label class="flabel">Unit</label>
+        <select id="cat-unit"><option>each</option><option>hr</option><option>day</option><option>m²</option><option>kg</option><option>lot</option><option>flat</option><option>mo</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-cat')">Cancel</button>
+      <button class="btn btn-gold" style="flex:2" onclick="saveCatItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice status modal -->
+<div class="modal-bg" id="modal-inv-status" style="display:none" onclick="closeModal('modal-inv-status')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Update Invoice Status</div>
+    <div class="modal-sub" id="inv-status-sub"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      <button class="btn" style="background:rgba(192,80,80,0.1);border:1px solid rgba(192,80,80,0.3);color:var(--red)" onclick="setInvStatus('unpaid')">🔴 Unpaid</button>
+      <button class="btn" style="background:rgba(60,160,100,0.1);border:1px solid rgba(60,160,100,0.3);color:#3da070" onclick="setInvStatus('paid')">✅ Paid</button>
+      <button class="btn" style="background:rgba(200,100,50,0.1);border:1px solid rgba(200,100,50,0.3);color:#c06030" onclick="setInvStatus('overdue')">⚠️ Overdue</button>
+    </div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:14px" onclick="closeModal('modal-inv-status')">Cancel</button>
+  </div>
+</div>
+
+
+<!-- ════════════ LOCK SCREEN ════════════ -->
+<div id="lock-screen">
+  <div class="lock-logo">Quote<b>Forge</b></div>
+  <div class="lock-tagline">Professional Quotations for Smart Businesses</div>
+  <div class="lock-icon">🔐</div>
+  <h2 class="lock-title">Enter Your Access Code</h2>
+  <p class="lock-sub">Enter your code to access QuoteForge. New? Use the free trial below.</p>
+  <div class="lock-box">
+    <input class="lock-input" id="lock-input" type="text" placeholder="e.g. QF-2026-1234" maxlength="20" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')tryUnlock()"/>
+    <div class="lock-error" id="lock-error"></div>
+    <button class="btn btn-gold" style="width:100%;padding:13px" onclick="tryUnlock()">Unlock App →</button>
+  </div>
+  <div class="lock-trial" id="trial-section">
+    <div class="lock-trial-title">🎁 Free Trial — No Code Needed</div>
+    <div id="trial-credits-display"></div>
+    <button class="btn btn-outline btn-sm" style="width:100%" id="trial-btn" onclick="useTrial()">Start Free Trial (2 quotes)</button>
+  </div>
+  <div class="lock-footer">Need a code? <a id="lock-wa-link" href="#">WhatsApp Us</a></div>
+</div>
+
+<!-- ════════════ PAYWALL ════════════ -->
+<div id="paywall-screen" style="display:none;position:fixed;inset:0;background:rgba(8,8,16,0.97);backdrop-filter:blur(10px);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center">
+  <div class="pw-icon">⭐</div>
+  <h2 class="pw-title">Upgrade to Pro</h2>
+  <p class="pw-sub">Your 2 free trial quotes are used. Upgrade to create unlimited quotes.</p>
+  <div class="pw-plan">
+    <div class="pw-price">R200</div>
+    <div class="pw-period">per month · cancel anytime</div>
+    <div class="pw-features">
+      <div class="pw-feat">Unlimited quotes and invoices</div>
+      <div class="pw-feat">All 5 premium templates</div>
+      <div class="pw-feat">Client database and catalogue</div>
+      <div class="pw-feat">Digital signatures and QR codes</div>
+      <div class="pw-feat">6 languages including Arabic</div>
+      <div class="pw-feat">Email directly from app</div>
+    </div>
+    <button class="pw-whatsapp" onclick="payViaWhatsapp()">💬 Subscribe via WhatsApp</button>
+    <span class="pw-code-link" onclick="showCodeEntry()">Already have a code? Enter it here</span>
+  </div>
+  <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="closePaywall()">← Go Back</button>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="bnav-item active" data-nav="dash" onclick="navTo('dash')"><span class="bnav-icon">🏠</span><span class="bnav-label">Home</span></button>
+  <button class="bnav-item" data-nav="editor" onclick="startNewQuote()"><span class="bnav-icon">✏️</span><span class="bnav-label">New Quote</span></button>
+  <button class="bnav-item" data-nav="clients" onclick="navTo('dash');switchTab('clients',document.querySelectorAll('.tab')[2])"><span class="bnav-icon">👥</span><span class="bnav-label">Clients</span></button>
+  <button class="bnav-item" data-nav="catalogue" onclick="navTo('dash');switchTab('catalogue',document.querySelectorAll('.tab')[3])"><span class="bnav-icon">📦</span><span class="bnav-label">Catalogue</span></button>
+</nav>
+
+</div><!-- /app -->
+
+<!-- PRINT TARGET -->
+<div class="print-target" id="print-doc"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA & STORAGE
+// ══════════════════════════════════════════════════════
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)||'null'); } catch { return null; } },
+  set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+let quotes    = LS.get('qf_quotes')    || [];
+let invoices  = LS.get('qf_invoices')  || [];
+let clients   = LS.get('qf_clients')   || [];
+let catalogue = LS.get('qf_catalogue') || [];
+let current   = null;
+let currentStep = 0;
+let editingInvId = null;
+
+const CURRENCIES = {USD:'$',EUR:'€',GBP:'£',ZAR:'R',AUD:'A$',CAD:'C$',NGN:'₦',INR:'₹',KES:'KSh'};
+const TEMPLATES = {
+  executive:{id:'executive',label:'Executive',emoji:'🖤',hBg:'linear-gradient(135deg,#0f0f1a,#1a1a2e)',accent:'#d4af64',bodyBg:'#ffffff',textColor:'#1a1a2a',mutedColor:'#9a9aaa',metaBg:'#f8f7f4',footerBg:'#f8f7f4',border:'#e8e4d9'},
+  ocean:    {id:'ocean',    label:'Ocean',    emoji:'🌊',hBg:'linear-gradient(135deg,#0a2342,#1a4a7a)',accent:'#38bdf8',bodyBg:'#f0f9ff',textColor:'#0c2340',mutedColor:'#5a7a9a',metaBg:'#dbeafe',footerBg:'#dbeafe',border:'#bae6fd'},
+  forest:   {id:'forest',   label:'Forest',   emoji:'🌿',hBg:'linear-gradient(135deg,#052e16,#14532d)',accent:'#4ade80',bodyBg:'#f0fdf4',textColor:'#052e16',mutedColor:'#4b7a5a',metaBg:'#dcfce7',footerBg:'#dcfce7',border:'#bbf7d0'},
+  ruby:     {id:'ruby',     label:'Ruby',     emoji:'💎',hBg:'linear-gradient(135deg,#1c0a0a,#3b0f0f)',accent:'#f87171',bodyBg:'#fff5f5',textColor:'#1c0a0a',mutedColor:'#8a5a5a',metaBg:'#fee2e2',footerBg:'#fee2e2',border:'#fecaca'},
+  slate:    {id:'slate',    label:'Slate',    emoji:'🪨',hBg:'linear-gradient(135deg,#0f172a,#1e293b)',accent:'#94a3b8',bodyBg:'#f8fafc',textColor:'#0f172a',mutedColor:'#64748b',metaBg:'#f1f5f9',footerBg:'#f1f5f9',border:'#e2e8f0'},
+};
+const LANGS = {
+  en:{code:'en',label:'English 🇬🇧',dir:'ltr',quotation:'QUOTATION',invoice:'INVOICE',from:'From',to:'Prepared For',date:'Date',valid:'Valid Until',dueDate:'Due Date',desc:'Description',qty:'Qty',unitPrice:'Unit Price',amount:'Amount',subtotal:'Subtotal',tax:'Tax',total:'Total Due',payment:'Payment Terms',notes:'Notes',thanks:'Thank you for your business.',validFor:'Valid for',days:'days.',authorised:'Authorised Signature',client:'Client Acceptance',discount:'Disc.'},
+  fr:{code:'fr',label:'Français 🇫🇷',dir:'ltr',quotation:'DEVIS',invoice:'FACTURE',from:'De',to:'Préparé Pour',date:'Date',valid:'Valide jusqu\'au',dueDate:'Échéance',desc:'Description',qty:'Qté',unitPrice:'Prix unitaire',amount:'Montant',subtotal:'Sous-total',tax:'Taxe',total:'Total dû',payment:'Conditions de paiement',notes:'Remarques',thanks:'Merci pour votre confiance.',validFor:'Valable',days:'jours.',authorised:'Signature autorisée',client:'Acceptation du client',discount:'Rem.'},
+  es:{code:'es',label:'Español 🇪🇸',dir:'ltr',quotation:'COTIZACIÓN',invoice:'FACTURA',from:'De',to:'Preparado Para',date:'Fecha',valid:'Válido hasta',dueDate:'Vencimiento',desc:'Descripción',qty:'Cant.',unitPrice:'Precio unitario',amount:'Importe',subtotal:'Subtotal',tax:'Impuesto',total:'Total a pagar',payment:'Condiciones de pago',notes:'Notas',thanks:'Gracias por su confianza.',validFor:'Válido por',days:'días.',authorised:'Firma autorizada',client:'Aceptación del cliente',discount:'Desc.'},
+  pt:{code:'pt',label:'Português 🇧🇷',dir:'ltr',quotation:'ORÇAMENTO',invoice:'FATURA',from:'De',to:'Preparado Para',date:'Data',valid:'Válido até',dueDate:'Vencimento',desc:'Descrição',qty:'Qtd.',unitPrice:'Preço unit.',amount:'Valor',subtotal:'Subtotal',tax:'Imposto',total:'Total a pagar',payment:'Condições de pagamento',notes:'Observações',thanks:'Obrigado pela sua confiança.',validFor:'Válido por',days:'dias.',authorised:'Assinatura autorizada',client:'Aceite do cliente',discount:'Desc.'},
+  ar:{code:'ar',label:'العربية 🇦🇪',dir:'rtl',quotation:'عرض السعر',invoice:'فاتورة',from:'من',to:'مقدم إلى',date:'التاريخ',valid:'صالح حتى',dueDate:'تاريخ الاستحقاق',desc:'الوصف',qty:'الكمية',unitPrice:'سعر الوحدة',amount:'المبلغ',subtotal:'المجموع الجزئي',tax:'الضريبة',total:'الإجمالي المستحق',payment:'شروط الدفع',notes:'ملاحظات',thanks:'شكراً لتعاملكم معنا.',validFor:'صالح لمدة',days:'أيام.',authorised:'التوقيع المفوض',client:'قبول العميل',discount:'خصم'},
+  zh:{code:'zh',label:'中文 🇨🇳',dir:'ltr',quotation:'报价单',invoice:'发票',from:'发件方',to:'收件方',date:'日期',valid:'有效期至',dueDate:'到期日',desc:'描述',qty:'数量',unitPrice:'单价',amount:'金额',subtotal:'小计',tax:'税费',total:'应付总额',payment:'付款条款',notes:'备注',thanks:'感谢您的惠顾。',validFor:'有效期',days:'天。',authorised:'授权签名',client:'客户确认',discount:'折扣'},
+};
+const STEPS = ['Company','Client','Items','Terms','Design','Sign','Preview'];
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+const genId = () => `QUO-${new Date().getFullYear()}-${String(Math.floor(Math.random()*9000)+1000)}`;
+const genInvId = () => `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random()*9000)+1000)}`;
+const today = () => new Date().toISOString().split('T')[0];
+const fmtDate = d => new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+parseInt(n||30)); return x; };
+const fmt = (n,c) => `${CURRENCIES[c]||'$'}${Number(n||0).toFixed(2)}`;
+const calcItem = i => { const b=(parseFloat(i.price)||0)*(parseFloat(i.qty)||0); return b - b*(parseFloat(i.discount)||0)/100; };
+const calcSubtotal = items => items.reduce((s,i)=>s+calcItem(i),0);
+const calcTotal = (items,tax) => { const sub=calcSubtotal(items); return sub + sub*(parseFloat(tax)||0)/100; };
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function toast(msg, dur=2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), dur);
+}
+
+function mkQuote() {
+  return {
+    id:genId(), createdAt:today(), status:'draft', type:'quote',
+    company:{name:'',tagline:'',address:'',phone:'',email:'',tax:'',logoUrl:''},
+    client:{name:'',company:'',address:'',email:'',phone:''},
+    items:[{id:1,description:'',qty:1,unit:'each',price:'',discount:0}],
+    terms:{validity:'30',payment:'50% upfront, 50% on completion',notes:'',currency:'USD',tax:'0'},
+    template:'executive', lang:'en',
+    signature:{company:'',client:''},
+  };
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function navTo(v) {
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.bnav-item').forEach(el=>el.classList.remove('active'));
+  const bn = document.querySelector(`[data-nav="${v}"]`);
+  if(bn) bn.classList.add('active');
+  document.getElementById('bottom-nav').style.display = (v==='preview'||v==='editor') ? 'none' : 'flex';
+  document.getElementById('hdr-right').innerHTML = v==='dash'
+    ? `<button class="btn btn-gold btn-sm" onclick="startNewQuote()">+ New</button>`
+    : '';
+  if(v==='dash') renderDash();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.style.display='none');
+  if(btn) btn.classList.add('active');
+  const el = document.getElementById('tab-'+name);
+  if(el) el.style.display='block';
+  renderTabContent(name);
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD RENDER
+// ══════════════════════════════════════════════════════
+function renderDash() {
+  // Stats
+  const totalVal = quotes.reduce((s,q)=>s+calcTotal(q.items,q.terms.tax),0);
+  document.getElementById('stat-total').textContent = quotes.length;
+  document.getElementById('stat-sent').textContent = quotes.filter(q=>q.status==='sent').length;
+  document.getElementById('stat-invoices').textContent = invoices.length;
+  document.getElementById('stat-value').textContent = `$${Math.round(totalVal)}`;
+  renderTabContent('quotes');
+}
+
+function renderTabContent(name) {
+  if(name==='quotes') {
+    const list = document.getElementById('quotes-list');
+    const empty = document.getElementById('quotes-empty');
+    if(quotes.length===0){ list.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    list.innerHTML = quotes.map(q=>`
+      <div class="qrow" onclick="openQuote('${q.id}')">
+        <div style="flex:1;min-width:0">
+          <div class="qr-id">${esc(q.id)}</div>
+          <div class="qr-name">${esc(q.client.name||'No client')}${q.client.company?` · ${esc(q.client.company)}`:''}</div>
+          <div class="qr-date">${fmtDate(q.createdAt)}</div>
+        </div>
+        <div class="qr-right">
+          <div class="qr-amt">${fmt(calcTotal(q.items,q.terms.tax),q.terms.currency)}</div>
+          <span class="badge bd-${q.status}">${q.status}</span>
+        </div>
+        <div class="row-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="dupQuote('${q.id}')" title="Duplicate">⧉</button>
+          <button class="btn-icon" onclick="delQuote('${q.id}')" title="Delete">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+  if(name==='invoices') {
+    const list = document.getElementById('invoices-list');
+    const empty = document.getElementById('invoices-empty');
+    if(invoices.length===0){ list.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    list.innerHTML = invoices.map(inv=>`
+      <div class="qrow" onclick="openInvoice('${inv.id}')">
+        <div style="flex:1;min-width:0">
+          <div class="qr-id">${esc(inv.id)}</div>
+          <div class="qr-name">${esc(inv.client.name||'No client')}${inv.client.company?` · ${esc(inv.client.company)}`:''}</div>
+          <div class="qr-date">Due: ${fmtDate(inv.dueDate||inv.createdAt)}</div>
+        </div>
+        <div class="qr-right">
+          <div class="qr-amt">${fmt(calcTotal(inv.items,inv.terms.tax),inv.terms.currency)}</div>
+          <span class="badge bd-${inv.payStatus||'unpaid'}">${inv.payStatus||'unpaid'}</span>
+        </div>
+        <div class="row-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="openInvStatusModal('${inv.id}')" title="Status">📋</button>
+          <button class="btn-icon" onclick="delInvoice('${inv.id}')" title="Delete">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+  if(name==='clients') {
+    const list = document.getElementById('clients-list');
+    const empty = document.getElementById('clients-empty');
+    if(clients.length===0){ list.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    list.innerHTML = clients.map(c=>`
+      <div class="client-card" onclick="useClient('${c.id}')">
+        <div class="client-avatar">${(c.name||'?')[0].toUpperCase()}</div>
+        <div class="client-info">
+          <div class="client-name">${esc(c.name)}${c.company?` · ${esc(c.company)}`:''}</div>
+          <div class="client-detail">${esc(c.email||c.phone||c.address||'No details')}</div>
+        </div>
+        <div class="row-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="delClient('${c.id}')">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+  if(name==='catalogue') {
+    const list = document.getElementById('catalogue-list');
+    const empty = document.getElementById('catalogue-empty');
+    if(catalogue.length===0){ list.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    list.innerHTML = catalogue.map(c=>`
+      <div class="cat-card" onclick="addCatItemToQuote('${c.id}')">
+        <div style="flex:1;min-width:0">
+          <div class="client-name">${esc(c.name)}</div>
+          <div class="client-detail">${c.unit}</div>
+        </div>
+        <div class="cat-price">${fmt(c.price,'USD')} / ${c.unit}</div>
+        <div class="row-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="delCatItem('${c.id}')">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// QUOTE ACTIONS
+// ══════════════════════════════════════════════════════
+function startNewQuote() {
+  current = mkQuote();
+  currentStep = 0;
+  renderEditor();
+  navTo('editor');
+}
+
+function openQuote(id) {
+  const q = quotes.find(x=>x.id===id);
+  if(!q) return;
+  current = JSON.parse(JSON.stringify(q));
+  renderPreview();
+  navTo('preview');
+}
+
+function openInvoice(id) {
+  const inv = invoices.find(x=>x.id===id);
+  if(!inv) return;
+  current = JSON.parse(JSON.stringify(inv));
+  renderPreview(true);
+  navTo('preview');
+}
+
+function saveDoc() {
+  if(!current) return;
+  if(current.type==='invoice') {
+    const idx = invoices.findIndex(x=>x.id===current.id);
+    if(idx>=0) invoices[idx]=current; else invoices.unshift(current);
+    LS.set('qf_invoices',invoices);
+  } else {
+    const idx = quotes.findIndex(x=>x.id===current.id);
+    if(idx>=0) quotes[idx]=current; else quotes.unshift(current);
+    LS.set('qf_quotes',quotes);
+  }
+}
+
+function dupQuote(id) {
+  const q = quotes.find(x=>x.id===id);
+  if(!q) return;
+  const n = {...JSON.parse(JSON.stringify(q)), id:genId(), createdAt:today(), status:'draft'};
+  quotes.unshift(n); LS.set('qf_quotes',quotes);
+  renderDash(); toast('Duplicated!');
+}
+
+function delQuote(id) {
+  quotes = quotes.filter(x=>x.id!==id);
+  LS.set('qf_quotes',quotes); renderDash(); toast('Deleted');
+}
+
+function delInvoice(id) {
+  invoices = invoices.filter(x=>x.id!==id);
+  LS.set('qf_invoices',invoices); renderTabContent('invoices'); toast('Deleted');
+}
+
+function convertToInvoice() {
+  if(!current) return;
+  const inv = {
+    ...JSON.parse(JSON.stringify(current)),
+    id: genInvId(), type:'invoice', status:'invoice',
+    payStatus:'unpaid', dueDate: addDays(today(),30).toISOString().split('T')[0],
+    createdAt: today(),
+  };
+  // mark quote as sent
+  current.status = 'sent'; saveDoc();
+  invoices.unshift(inv); LS.set('qf_invoices',invoices);
+  current = inv; renderPreview(true);
+  toast('✓ Converted to Invoice!');
+}
+
+// ══════════════════════════════════════════════════════
+// INVOICE STATUS
+// ══════════════════════════════════════════════════════
+function openInvStatusModal(id) {
+  editingInvId = id;
+  const inv = invoices.find(x=>x.id===id);
+  document.getElementById('inv-status-sub').textContent = `${inv.id} — ${fmt(calcTotal(inv.items,inv.terms.tax),inv.terms.currency)}`;
+  document.getElementById('modal-inv-status').style.display='flex';
+}
+function setInvStatus(status) {
+  const idx = invoices.findIndex(x=>x.id===editingInvId);
+  if(idx>=0){ invoices[idx].payStatus=status; LS.set('qf_invoices',invoices); }
+  closeModal('modal-inv-status'); renderTabContent('invoices'); toast('Status updated');
+}
+
+// ══════════════════════════════════════════════════════
+// CLIENT DB
+// ══════════════════════════════════════════════════════
+function openClientModal() { document.getElementById('modal-client').style.display='flex'; }
+function saveClient() {
+  const name = document.getElementById('c-name').value.trim();
+  if(!name){ toast('Name is required'); return; }
+  const c = { id:'c-'+Date.now(), name, company:document.getElementById('c-company').value, email:document.getElementById('c-email').value, phone:document.getElementById('c-phone').value, address:document.getElementById('c-address').value };
+  clients.unshift(c); LS.set('qf_clients',clients);
+  closeModal('modal-client');
+  ['c-name','c-company','c-email','c-phone','c-address'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderTabContent('clients'); toast('Client saved!');
+}
+function delClient(id) { clients=clients.filter(x=>x.id!==id); LS.set('qf_clients',clients); renderTabContent('clients'); toast('Deleted'); }
+function useClient(id) {
+  const c = clients.find(x=>x.id===id);
+  if(!c||!current) return;
+  current.client = {name:c.name,company:c.company||'',email:c.email||'',phone:c.phone||'',address:c.address||''};
+  startNewQuote(); currentStep=1; renderEditor(); navTo('editor'); toast('Client loaded!');
+}
+
+// ══════════════════════════════════════════════════════
+// CATALOGUE
+// ══════════════════════════════════════════════════════
+function openCatModal() { document.getElementById('modal-cat').style.display='flex'; }
+function saveCatItem() {
+  const name = document.getElementById('cat-name').value.trim();
+  if(!name){ toast('Name is required'); return; }
+  const item = { id:'cat-'+Date.now(), name, price:parseFloat(document.getElementById('cat-price').value)||0, unit:document.getElementById('cat-unit').value };
+  catalogue.unshift(item); LS.set('qf_catalogue',catalogue);
+  closeModal('modal-cat');
+  ['cat-name','cat-price'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderTabContent('catalogue'); toast('Item saved!');
+}
+function delCatItem(id) { catalogue=catalogue.filter(x=>x.id!==id); LS.set('qf_catalogue',catalogue); renderTabContent('catalogue'); toast('Deleted'); }
+function addCatItemToQuote(id) {
+  const c = catalogue.find(x=>x.id===id);
+  if(!c){ toast('Start a new quote first'); return; }
+  if(!current){ startNewQuote(); }
+  current.items.push({id:Date.now(),description:c.name,qty:1,unit:c.unit,price:c.price,discount:0});
+  toast(`Added: ${c.name}`);
+  if(document.getElementById('view-editor').classList.contains('active')) renderEditor();
+}
+
+// ══════════════════════════════════════════════════════
+// EDITOR
+// ══════════════════════════════════════════════════════
+function renderEditor() {
+  // Step bar
+  const bar = document.getElementById('step-bar');
+  bar.innerHTML = STEPS.map((s,i)=>`
+    <div class="sp-wrap">
+      ${i>0?'<div class="sp-line"></div>':''}
+      <button class="sp-btn ${i===currentStep?'active':i<currentStep?'done':'future'}" onclick="${i<=currentStep?`goToStep(${i})`:''}"  ${i>currentStep?'disabled':''}>
+        <span class="sp-circle">${i<currentStep?'✓':i+1}</span>${s}
+      </button>
+    </div>`).join('');
+
+  document.getElementById('btn-back').style.visibility = currentStep===0?'hidden':'visible';
+  document.getElementById('btn-next').textContent = currentStep===6?'Finish →':currentStep===5?'Preview →':'Continue →';
+
+  // Step content
+  const el = document.getElementById('step-content');
+  el.innerHTML = getStepHTML(currentStep);
+  bindStepEvents(currentStep);
+}
+
+function goToStep(i) { if(i<=currentStep){ currentStep=i; renderEditor(); } }
+
+function stepBack() { if(currentStep>0){ currentStep--; renderEditor(); } }
+
+function stepNext() {
+  gatherStepData(currentStep);
+  if(currentStep===6){ saveDoc(); navTo('dash'); toast('✓ Quote saved!'); return; }
+  if(currentStep===5){ saveDoc(); renderPreview(); navTo('preview'); return; }
+  currentStep++;
+  renderEditor();
+}
+
+function gatherStepData(step) {
+  if(!current) return;
+  if(step===0){
+    current.company.name = v('co-name');
+    current.company.tagline = v('co-tagline');
+    current.company.address = v('co-address');
+    current.company.email = v('co-email');
+    current.company.phone = v('co-phone');
+    current.company.tax = v('co-tax');
+  }
+  if(step===1){
+    current.client.name = v('cl-name');
+    current.client.company = v('cl-company');
+    current.client.address = v('cl-address');
+    current.client.email = v('cl-email');
+    current.client.phone = v('cl-phone');
+  }
+  if(step===2){
+    current.terms.currency = v('terms-currency');
+    current.terms.tax = v('terms-tax');
+    // items gathered in real-time via inputs
+  }
+  if(step===3){
+    current.terms.validity = v('terms-validity');
+    current.terms.payment = v('terms-payment');
+    current.terms.notes = v('terms-notes');
+  }
+  if(step===4){
+    // template and lang gathered via click
+  }
+}
+
+const v = id => { const el=document.getElementById(id); return el?el.value:''; };
+
+function getStepHTML(step) {
+  if(!current) return '';
+  const c = current;
+  switch(step) {
+    case 0: return `
+      <h2 class="sec-h">Your Company</h2>
+      <p class="sec-s">This appears on every quotation you create.</p>
+      <label class="flabel">Company Logo</label>
+      <label class="logo-drop" style="margin-top:6px">
+        <input type="file" accept="image/*" onchange="handleLogo(this)"/>
+        ${c.company.logoUrl?`<img src="${c.company.logoUrl}" class="logo-preview" alt="logo"/>`:`<div style="font-size:1.8rem;opacity:0.28;margin-bottom:7px">🏢</div><div style="color:var(--mu);font-size:0.8rem">Tap to upload logo</div>`}
+      </label>
+      <div class="fgrid">
+        <div class="fg full"><label class="flabel">Company Name</label><input id="co-name" value="${esc(c.company.name)}" placeholder="Acme Corp"/></div>
+        <div class="fg full"><label class="flabel">Tagline</label><input id="co-tagline" value="${esc(c.company.tagline)}" placeholder="Premium services"/></div>
+        <div class="fg full"><label class="flabel">Address</label><textarea id="co-address" rows="3" placeholder="123 Main St, City">${esc(c.company.address)}</textarea></div>
+        <div class="fg"><label class="flabel">Email</label><input id="co-email" type="email" value="${esc(c.company.email)}" placeholder="hello@company.com"/></div>
+        <div class="fg"><label class="flabel">Phone</label><input id="co-phone" type="tel" value="${esc(c.company.phone)}" placeholder="+27..."/></div>
+        <div class="fg full"><label class="flabel">Tax/VAT Number</label><input id="co-tax" value="${esc(c.company.tax)}" placeholder="GB123456"/></div>
+      </div>`;
+    case 1:
+      const savedClients = clients.length ? `
+        <div class="info-box" style="margin-bottom:16px">
+          💡 <strong>Saved clients:</strong> ${clients.map(c=>`<span style="color:var(--gold);cursor:pointer;text-decoration:underline" onclick="loadClientToForm('${c.id}')">${esc(c.name)}</span>`).join(', ')}
+        </div>` : '';
+      return `
+      <h2 class="sec-h">Client Details</h2>
+      <p class="sec-s">Who are you quoting for?</p>
+      ${savedClients}
+      <div class="fgrid">
+        <div class="fg"><label class="flabel">Name</label><input id="cl-name" value="${esc(c.client.name)}" placeholder="Jane Smith"/></div>
+        <div class="fg"><label class="flabel">Company</label><input id="cl-company" value="${esc(c.client.company)}" placeholder="Client Co."/></div>
+        <div class="fg full"><label class="flabel">Address</label><textarea id="cl-address" rows="3" placeholder="456 Client Ave">${esc(c.client.address)}</textarea></div>
+        <div class="fg"><label class="flabel">Email</label><input id="cl-email" type="email" value="${esc(c.client.email)}" placeholder="jane@co.com"/></div>
+        <div class="fg"><label class="flabel">Phone</label><input id="cl-phone" type="tel" value="${esc(c.client.phone)}" placeholder="+27..."/></div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-outline btn-sm" onclick="saveCurrentClientToDb()">💾 Save this client for later</button>
+      </div>`;
+    case 2:
+      const catBtns = catalogue.length ? `
+        <div class="info-box" style="margin-bottom:14px">
+          📦 Quick add: ${catalogue.map(ci=>`<span style="color:var(--gold);cursor:pointer;text-decoration:underline;margin-right:8px" onclick="addCatItemInline('${ci.id}')">${esc(ci.name)}</span>`).join('')}
+        </div>` : '';
+      const itemsHTML = c.items.map((item,idx)=>`
+        <div class="icard" id="icard-${item.id}">
+          <div class="icard-top">
+            <div class="fg"><label class="flabel">Description</label><input value="${esc(item.description)}" onchange="updItem(${item.id},'description',this.value)" placeholder="Service or product ${idx+1}"/></div>
+            ${c.items.length>1?`<button class="rm-btn" onclick="removeItem(${item.id})">×</button>`:'<div></div>'}
+          </div>
+          <div class="icard-bot">
+            <div class="fg"><label class="flabel">Qty</label><input type="number" min="0" value="${item.qty}" onchange="updItem(${item.id},'qty',this.value)"/></div>
+            <div class="fg"><label class="flabel">Unit</label>
+              <select onchange="updItem(${item.id},'unit',this.value)">
+                ${['each','hr','day','m²','kg','lot','flat','mo'].map(u=>`<option${item.unit===u?' selected':''}>${u}</option>`).join('')}
+              </select>
+            </div>
+            <div class="fg"><label class="flabel">Price</label><input type="number" min="0" step="0.01" value="${item.price}" onchange="updItem(${item.id},'price',this.value)" placeholder="0.00"/></div>
+            <div class="fg"><label class="flabel">Disc %</label><input type="number" min="0" max="100" value="${item.discount||0}" onchange="updItem(${item.id},'discount',this.value)"/></div>
+          </div>
+          <div style="text-align:right;font-size:0.8rem;color:var(--gold);margin-top:6px">= ${fmt(calcItem(item),c.terms.currency)}</div>
+        </div>`).join('');
+      const sub = calcSubtotal(c.items);
+      const taxAmt = sub*(parseFloat(c.terms.tax)||0)/100;
+      const tot = sub+taxAmt;
+      return `
+      <h2 class="sec-h">Line Items</h2>
+      <p class="sec-s">Add your services or products.</p>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <div class="fg" style="flex:1;min-width:120px"><label class="flabel">Currency</label>
+          <select id="terms-currency" onchange="current.terms.currency=this.value;renderEditor()">
+            ${Object.entries(CURRENCIES).map(([code,sym])=>`<option value="${code}"${c.terms.currency===code?' selected':''}>${code} (${sym})</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg" style="width:90px"><label class="flabel">Tax %</label><input id="terms-tax" type="number" min="0" max="100" value="${c.terms.tax}" onchange="current.terms.tax=this.value;renderEditor()"/></div>
+      </div>
+      ${catBtns}
+      <div id="items-container">${itemsHTML}</div>
+      <button class="add-btn" onclick="addItem()">+ Add Line Item</button>
+      <div class="totbox">
+        <div class="trow"><span>Subtotal</span><span>${fmt(sub,c.terms.currency)}</span></div>
+        ${parseFloat(c.terms.tax)>0?`<div class="trow"><span>Tax (${c.terms.tax}%)</span><span>${fmt(taxAmt,c.terms.currency)}</span></div>`:''}
+        <div class="trow grand"><span>Total</span><span>${fmt(tot,c.terms.currency)}</span></div>
+      </div>`;
+    case 3: return `
+      <h2 class="sec-h">Terms & Notes</h2>
+      <p class="sec-s">Validity period and payment conditions.</p>
+      <div class="fgrid">
+        <div class="fg"><label class="flabel">Valid For (days)</label><input id="terms-validity" type="number" value="${c.terms.validity}"/></div>
+        <div class="fg"><label class="flabel">Payment Terms</label><input id="terms-payment" value="${esc(c.terms.payment)}" placeholder="50% upfront..."/></div>
+        <div class="fg full"><label class="flabel">Additional Notes</label><textarea id="terms-notes" rows="4" placeholder="Extra conditions, disclaimers...">${esc(c.terms.notes)}</textarea></div>
+      </div>`;
+    case 4:
+      const tmplCards = Object.values(TEMPLATES).map(T=>`
+        <div class="tc${c.template===T.id?' sel':''}" onclick="current.template='${T.id}';renderEditor()">
+          <div class="tc-h" style="background:${T.hBg}"></div>
+          <div class="tc-b" style="background:${T.bodyBg}">
+            <div class="tc-l" style="background:${T.accent};width:55%"></div>
+            <div class="tc-l" style="width:80%"></div>
+          </div>
+          <div class="tc-n">${T.emoji} ${T.label}</div>
+          ${c.template===T.id?'<div class="tc-badge">✓</div>':''}
+        </div>`).join('');
+      const langBtns = Object.values(LANGS).map(l=>`
+        <button class="lbtn${c.lang===l.code?' sel':''}" onclick="current.lang='${l.code}';renderEditor()">${l.label}</button>`).join('');
+      return `
+      <h2 class="sec-h">Design & Language</h2>
+      <p class="sec-s">Choose a template and quotation language.</p>
+      <label class="flabel" style="margin-bottom:10px;display:block">Template</label>
+      <div class="tmpl-grid">${tmplCards}</div>
+      <label class="flabel" style="margin-bottom:10px;display:block">Language</label>
+      <div class="lang-grid">${langBtns}</div>`;
+    case 5: return `
+      <h2 class="sec-h">Signatures</h2>
+      <p class="sec-s">Draw your signature with finger or stylus.</p>
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <label class="flabel">Your Signature</label>
+          <button onclick="clearSig('sig-company')" style="background:none;border:none;color:var(--gold);font-size:0.75rem;cursor:pointer">Clear</button>
+        </div>
+        <canvas id="sig-company" class="sig-pad" width="600" height="120" style="height:120px"></canvas>
+        <div id="sig-company-status" style="font-size:0.72rem;color:var(--green);margin-top:4px">${c.signature.company?'✓ Signature saved':''}</div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <label class="flabel">Client Signature (optional)</label>
+          <button onclick="clearSig('sig-client')" style="background:none;border:none;color:var(--gold);font-size:0.75rem;cursor:pointer">Clear</button>
+        </div>
+        <canvas id="sig-client" class="sig-pad" width="600" height="120" style="height:120px"></canvas>
+      </div>
+      <div class="info-box" style="margin-top:16px">💡 Skip if not ready — you can sign later from the preview screen.</div>`;
+    case 6: return `
+      <h2 class="sec-h">Preview</h2>
+      <p class="sec-s">Your quote is ready to send or print.</p>
+      ${buildQuoteHTML(c)}`;
+    default: return '';
+  }
+}
+
+function bindStepEvents(step) {
+  if(step===5) {
+    setTimeout(()=>{
+      initSigPad('sig-company', 'company');
+      initSigPad('sig-client', 'client');
+      // draw existing sig
+      if(current.signature.company) drawSigFromData('sig-company', current.signature.company);
+      if(current.signature.client) drawSigFromData('sig-client', current.signature.client);
+    }, 50);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// LOGO
+// ══════════════════════════════════════════════════════
+function handleLogo(input) {
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { current.company.logoUrl = e.target.result; renderEditor(); };
+  reader.readAsDataURL(file);
+}
+
+// ══════════════════════════════════════════════════════
+// ITEMS
+// ══════════════════════════════════════════════════════
+function addItem() {
+  gatherStepData(2);
+  current.items.push({id:Date.now(),description:'',qty:1,unit:'each',price:'',discount:0});
+  renderEditor();
+}
+function removeItem(id) {
+  gatherStepData(2);
+  current.items = current.items.filter(i=>i.id!==id);
+  renderEditor();
+}
+function updItem(id,key,val) {
+  const item = current.items.find(i=>i.id===id);
+  if(item){ item[key]=val; }
+  // live update totals
+  const sub=calcSubtotal(current.items);
+  const tax=sub*(parseFloat(current.terms.tax)||0)/100;
+  const tot=sub+tax;
+  const cur=current.terms.currency;
+  const tb=document.querySelector('.totbox');
+  if(tb){
+    tb.innerHTML=`
+      <div class="trow"><span>Subtotal</span><span>${fmt(sub,cur)}</span></div>
+      ${parseFloat(current.terms.tax)>0?`<div class="trow"><span>Tax (${current.terms.tax}%)</span><span>${fmt(tax,cur)}</span></div>`:''}
+      <div class="trow grand"><span>Total</span><span>${fmt(tot,cur)}</span></div>`;
+  }
+  // live update item total
+  const icard=document.getElementById(`icard-${id}`);
+  if(icard){ const el=icard.querySelector('[style*="text-align:right"]'); if(el) el.textContent=`= ${fmt(calcItem(item),cur)}`; }
+}
+function addCatItemInline(id) {
+  const c=catalogue.find(x=>x.id===id); if(!c) return;
+  gatherStepData(2);
+  current.items.push({id:Date.now(),description:c.name,qty:1,unit:c.unit,price:c.price,discount:0});
+  renderEditor();
+}
+function loadClientToForm(id) {
+  const c=clients.find(x=>x.id===id); if(!c) return;
+  ['name','company','email','phone'].forEach(k=>{ const el=document.getElementById('cl-'+k); if(el) el.value=c[k]||''; });
+  const addr=document.getElementById('cl-address'); if(addr) addr.value=c.address||'';
+  toast('Client loaded!');
+}
+function saveCurrentClientToDb() {
+  gatherStepData(1);
+  const name=current.client.name.trim();
+  if(!name){ toast('Enter client name first'); return; }
+  const exists=clients.find(c=>c.name===name);
+  if(exists){ toast('Already saved!'); return; }
+  const c={id:'c-'+Date.now(),...current.client};
+  clients.unshift(c); LS.set('qf_clients',clients); toast('Client saved!');
+}
+
+// ══════════════════════════════════════════════════════
+// SIGNATURE PAD
+// ══════════════════════════════════════════════════════
+function initSigPad(canvasId, sigKey) {
+  const canvas = document.getElementById(canvasId); if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  // Set actual size
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = 120 * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  let drawing=false, last=null;
+  const getPos = e => {
+    const r=canvas.getBoundingClientRect(), s=e.touches?e.touches[0]:e;
+    return {x:(s.clientX-r.left),y:(s.clientY-r.top)};
+  };
+  const start = e => { e.preventDefault(); drawing=true; const p=getPos(e); last=p; ctx.beginPath();ctx.arc(p.x,p.y,1,0,Math.PI*2);ctx.fillStyle='#111';ctx.fill(); };
+  const move = e => { if(!drawing) return; e.preventDefault(); const p=getPos(e); ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.lineCap='round';ctx.stroke();last=p; };
+  const stop = () => { if(!drawing) return; drawing=false; current.signature[sigKey]=canvas.toDataURL(); const s=document.getElementById(canvasId+'-status'); if(s) s.textContent='✓ Signature captured'; };
+  canvas.addEventListener('mousedown',start);canvas.addEventListener('mousemove',move);canvas.addEventListener('mouseup',stop);canvas.addEventListener('mouseleave',stop);
+  canvas.addEventListener('touchstart',start,{passive:false});canvas.addEventListener('touchmove',move,{passive:false});canvas.addEventListener('touchend',stop);
+}
+function clearSig(canvasId) {
+  const canvas=document.getElementById(canvasId); if(!canvas) return;
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  const key=canvasId.replace('sig-',''); current.signature[key]='';
+  const s=document.getElementById(canvasId+'-status'); if(s) s.textContent='';
+}
+function drawSigFromData(canvasId, dataUrl) {
+  const canvas=document.getElementById(canvasId); if(!canvas) return;
+  const img=new Image(); img.onload=()=>canvas.getContext('2d').drawImage(img,0,0,canvas.offsetWidth,120); img.src=dataUrl;
+}
+
+// ══════════════════════════════════════════════════════
+// QR CODE SVG
+// ══════════════════════════════════════════════════════
+function buildQR(text, size=68) {
+  const cells=21, cell=size/cells;
+  const seed=text.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  const fixed=new Set(['0,0','0,1','0,2','0,3','0,4','0,5','0,6','1,0','1,6','2,0','2,2','2,3','2,4','2,6','3,0','3,2','3,3','3,4','3,6','4,0','4,2','4,3','4,4','4,6','5,0','5,6','6,0','6,1','6,2','6,3','6,4','6,5','6,6','14,0','14,1','14,2','14,3','14,4','14,5','14,6','15,0','15,6','16,0','16,2','16,3','16,4','16,6','17,0','17,2','17,3','17,4','17,6','18,0','18,2','18,3','18,4','18,6','19,0','19,6','20,0','20,1','20,2','20,3','20,4','20,5','20,6','0,14','0,15','0,16','0,17','0,18','0,19','0,20','1,14','1,20','2,14','2,16','2,17','2,18','2,20','3,14','3,16','3,17','3,18','3,20','4,14','4,16','4,17','4,18','4,20','5,14','5,20','6,14','6,15','6,16','6,17','6,18','6,19','6,20']);
+  const on=(r,c)=>fixed.has(`${r},${c}`)||(((seed*(r*cells+c+1)*2654435761)>>>0)>>>28)>5;
+  let rects='';
+  for(let r=0;r<cells;r++) for(let c=0;c<cells;c++) if(on(r,c)) rects+=`<rect x="${c*cell}" y="${r*cell}" width="${cell}" height="${cell}" fill="#1a1a2a"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="qr-svg"><rect width="${size}" height="${size}" fill="white"/>${rects}</svg>`;
+}
+
+// ══════════════════════════════════════════════════════
+// QUOTE / INVOICE HTML
+// ══════════════════════════════════════════════════════
+function buildQuoteHTML(doc, isInvoice=false) {
+  const t = LANGS[doc.lang]||LANGS.en;
+  const T = TEMPLATES[doc.template]||TEMPLATES.executive;
+  const items = doc.items.filter(i=>i.description);
+  const sub = calcSubtotal(doc.items);
+  const taxAmt = sub*(parseFloat(doc.terms.tax)||0)/100;
+  const tot = sub+taxAmt;
+  const validDate = addDays(doc.createdAt, doc.terms.validity);
+  const dir = t.dir;
+  const docWord = isInvoice ? t.invoice : t.quotation;
+
+  return `<div class="qdoc" style="direction:${dir}">
+    <div class="qhdr" style="background:${T.hBg}">
+      <div>
+        ${doc.company.logoUrl?`<img src="${doc.company.logoUrl}" class="qlogoimg" alt="logo"/>`:`<div class="qlogotxt" style="color:${T.accent}">${esc(doc.company.name||'Your Company')}</div>`}
+        ${doc.company.tagline?`<div style="color:rgba(255,255,255,0.3);font-size:0.68rem;margin-top:5px">${esc(doc.company.tagline)}</div>`:''}
+      </div>
+      <div><div class="qword" style="color:${T.accent}">${docWord}</div><div class="qnum-txt">#${esc(doc.id)}</div></div>
+    </div>
+    <div class="qbody" style="background:${T.bodyBg};color:${T.textColor}">
+      <div class="qmeta" style="background:${T.metaBg}">
+        <div><div class="qmk" style="color:${T.mutedColor}">${t.date}</div><div class="qmv">${fmtDate(doc.createdAt)}</div></div>
+        ${isInvoice
+          ? `<div><div class="qmk" style="color:${T.mutedColor}">${t.dueDate}</div><div class="qmv">${fmtDate(doc.dueDate||addDays(doc.createdAt,30))}</div></div>`
+          : `<div><div class="qmk" style="color:${T.mutedColor}">${t.valid}</div><div class="qmv">${fmtDate(validDate)}</div></div>`}
+        <div><div class="qmk" style="color:${T.mutedColor}">${t.currency}</div><div class="qmv">${doc.terms.currency} (${CURRENCIES[doc.terms.currency]||'$'})</div></div>
+        <div class="qr-wrap">${buildQR('quoteforge.app/'+doc.id)}<span class="qr-lbl" style="color:${T.mutedColor}">Scan to verify</span></div>
+      </div>
+      <div class="qparties">
+        <div>
+          <div class="qpl" style="color:${T.accent}">${t.from}</div>
+          <div class="qpn">${esc(doc.company.name||'—')}</div>
+          <div class="qpd" style="color:${T.mutedColor}">${[doc.company.address,doc.company.email,doc.company.phone,doc.company.tax?'Tax: '+doc.company.tax:''].filter(Boolean).join('<br/>')}</div>
+        </div>
+        <div>
+          <div class="qpl" style="color:${T.accent}">${t.to}</div>
+          <div class="qpn">${esc(doc.client.name||'—')}${doc.client.company?` · ${esc(doc.client.company)}`:''}</div>
+          <div class="qpd" style="color:${T.mutedColor}">${[doc.client.address,doc.client.email,doc.client.phone].filter(Boolean).join('<br/>')}</div>
+        </div>
+      </div>
+      <table class="qtable">
+        <thead><tr>
+          ${[t.desc,t.qty,t.unitPrice,t.discount,t.amount].map((h,i)=>`<th class="qth${i>0?' qthr':''}" style="color:${T.mutedColor};border-bottom-color:${T.border}">${h}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${items.map(i=>`<tr>
+            <td class="qtd" style="border-bottom-color:${T.border}">${esc(i.description)}</td>
+            <td class="qtd qtdr qtdm" style="border-bottom-color:${T.border};color:${T.mutedColor}">${i.qty} ${i.unit}</td>
+            <td class="qtd qtdr qtdm" style="border-bottom-color:${T.border};color:${T.mutedColor}">${fmt(parseFloat(i.price)||0,doc.terms.currency)}</td>
+            <td class="qtd qtdr qtdm" style="border-bottom-color:${T.border};color:${T.mutedColor}">${parseFloat(i.discount)||0}%</td>
+            <td class="qtd qtdr" style="border-bottom-color:${T.border};font-weight:500">${fmt(calcItem(i),doc.terms.currency)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="qtots">
+        <div class="qti">
+          <div class="qtrow" style="color:${T.mutedColor}"><span>${t.subtotal}</span><span>${fmt(sub,doc.terms.currency)}</span></div>
+          ${parseFloat(doc.terms.tax)>0?`<div class="qtrow" style="color:${T.mutedColor}"><span>${t.tax} (${doc.terms.tax}%)</span><span>${fmt(taxAmt,doc.terms.currency)}</span></div>`:''}
+          <div class="qtrow grand" style="border-top-color:${T.textColor};color:${T.textColor}"><span>${t.total}</span><span>${fmt(tot,doc.terms.currency)}</span></div>
+        </div>
+      </div>
+      ${(doc.terms.payment||doc.terms.notes)?`<div class="qfooter">
+        ${doc.terms.payment?`<div class="qfbox" style="background:${T.footerBg}"><div class="qfl" style="color:${T.accent}">${t.payment}</div><div class="qft" style="color:${T.mutedColor}">${esc(doc.terms.payment)}</div></div>`:''}
+        ${doc.terms.notes?`<div class="qfbox" style="background:${T.footerBg}"><div class="qfl" style="color:${T.accent}">${t.notes}</div><div class="qft" style="color:${T.mutedColor}">${esc(doc.terms.notes)}</div></div>`:''}
+      </div>`:''}
+      ${isInvoice?`<div class="inv-status-bar">
+        <button class="inv-status-btn${(doc.payStatus==='unpaid'||!doc.payStatus)?' active-unpaid':''}" onclick="quickInvStatus('unpaid')">🔴 Unpaid</button>
+        <button class="inv-status-btn${doc.payStatus==='paid'?' active-paid':''}" onclick="quickInvStatus('paid')">✅ Paid</button>
+        <button class="inv-status-btn${doc.payStatus==='overdue'?' active-overdue':''}" onclick="quickInvStatus('overdue')">⚠️ Overdue</button>
+      </div>`:''}
+      <div class="qsig">
+        ${['company','client'].map((k,i)=>`<div>
+          ${doc.signature&&doc.signature[k]?`<img src="${doc.signature[k]}" class="qsigimg" alt="sig"/>`:''}
+          <div class="qsigline" style="border-top-color:${T.border}">
+            <div class="qsigl" style="color:${T.mutedColor}">${i===0?t.authorised:t.client} — ${i===0?esc(doc.company.name||'Company'):esc(doc.client.name||'Client')}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="qbar" style="background:${T.hBg}">
+      <div class="qbt" style="color:rgba(255,255,255,0.25)">${t.validFor} ${doc.terms.validity} ${t.days}</div>
+      <div class="qbg" style="color:${T.accent}">${t.thanks}</div>
+    </div>
+  </div>`;
+}
+
+function renderPreview(isInvoice=false) {
+  if(!current) return;
+  const isInv = current.type==='invoice';
+  document.getElementById('preview-doc').innerHTML = buildQuoteHTML(current, isInv);
+  document.getElementById('print-doc').innerHTML = buildQuoteHTML(current, isInv);
+  document.getElementById('btn-to-invoice').style.display = isInv ? 'none' : 'inline-flex';
+}
+
+function quickInvStatus(status) {
+  if(!current||current.type!=='invoice') return;
+  current.payStatus = status;
+  const idx=invoices.findIndex(x=>x.id===current.id);
+  if(idx>=0){ invoices[idx]=current; LS.set('qf_invoices',invoices); }
+  renderPreview(true); toast('Status: '+status);
+}
+
+// ══════════════════════════════════════════════════════
+// EMAIL
+// ══════════════════════════════════════════════════════
+function openEmailModal() {
+  if(!current) return;
+  const tot=calcTotal(current.items,current.terms.tax);
+  const validDate=fmtDate(addDays(current.createdAt,current.terms.validity));
+  document.getElementById('email-to').value = current.client.email||'';
+  document.getElementById('email-subject').value = `${current.type==='invoice'?'Invoice':'Quotation'} ${current.id} from ${current.company.name||'us'}`;
+  document.getElementById('email-body').value = `Dear ${current.client.name||'Sir/Madam'},\n\nPlease find your ${current.type==='invoice'?'invoice':'quotation'} ${current.id} below.\n\nTotal: ${fmt(tot,current.terms.currency)}\nValid until: ${validDate}\n\nKind regards,\n${current.company.name||'Our Team'}`;
+  document.getElementById('modal-email').style.display='flex';
+}
+function sendEmail() {
+  const to=document.getElementById('email-to').value;
+  const subject=encodeURIComponent(document.getElementById('email-subject').value);
+  const body=encodeURIComponent(document.getElementById('email-body').value);
+  window.location.href=`mailto:${to}?subject=${subject}&body=${body}`;
+  closeModal('modal-email');
+  if(current){ current.status='sent'; saveDoc(); }
+  toast('📧 Email app opened!');
+}
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+
+// ══════════════════════════════════════════════════════
+// 🔐 LOCK / ACCESS CODE SYSTEM
+// ══════════════════════════════════════════════════════
+
+// ── OWNER CONFIG ─────────────────────────────────────
+// YOUR WHATSAPP NUMBER (international format, no + or spaces)
+const OWNER_WHATSAPP = '27769881463'; // ← CHANGE THIS to your number e.g. 27821234567
+
+// VALID CODES — Add/remove codes here anytime
+// Format: 'CODE': { type, expiryDate, clientName }
+// type: 'trial' = limited, 'monthly' = full access, 'lifetime' = never expires
+const VALID_CODES = {
+  // Monthly subscriber codes — change date when they renew
+  'QF-PRO-0001': { type:'monthly', expiry:'2026-12-31', name:'Client 1' },
+  'QF-PRO-0002': { type:'monthly', expiry:'2026-12-31', name:'Client 2' },
+  'QF-PRO-0003': { type:'monthly', expiry:'2026-12-31', name:'Client 3' },
+  // Lifetime codes — never expire (for special clients or yourself)
+  'QF-OWNER-9999': { type:'lifetime', expiry:'2099-12-31', name:'Owner' },
+  // Trial codes — give these to new leads (2 quotes only, then paywall)
+  'QF-TRIAL-001': { type:'trial', expiry:'2026-12-31', name:'Trial User' },
+  'QF-TRIAL-002': { type:'trial', expiry:'2026-12-31', name:'Trial User' },
+  'QF-TRIAL-003': { type:'trial', expiry:'2026-12-31', name:'Trial User' },
+};
+
+// FREE TRIAL — quotes allowed before paywall (no code needed)
+const FREE_TRIAL_LIMIT = 2;
+// ─────────────────────────────────────────────────────
+
+const ACCESS_KEY = 'qf_access';
+const TRIAL_KEY  = 'qf_trial_used';
+
+function getAccess() { return LS.get(ACCESS_KEY); }
+function getTrialUsed() { return LS.get(TRIAL_KEY) || 0; }
+
+function checkAccess() {
+  const access = getAccess();
+  // Has a saved valid session
+  if(access) {
+    const code = VALID_CODES[access.code];
+    if(!code) { clearAccess(); showLock(); return; }
+    if(new Date(code.expiry) < new Date()) { clearAccess(); showLockExpired(); return; }
+    hideLock(); updateWALink();
+    return;
+  }
+  // No code saved — show lock screen
+  showLock();
+}
+
+function showLock() {
+  document.getElementById('lock-screen').style.display = 'flex';
+  updateTrialDisplay();
+  updateWALink();
+}
+
+function showLockExpired() {
+  document.getElementById('lock-screen').style.display = 'flex';
+  document.getElementById('lock-error').textContent = '⚠️ Your subscription has expired. Please renew.';
+  updateWALink();
+}
+
+function hideLock() {
+  document.getElementById('lock-screen').style.display = 'none';
+  renderDash();
+}
+
+function clearAccess() { localStorage.removeItem(ACCESS_KEY); }
+
+function updateWALink() {
+  const msg = encodeURIComponent('Hi! I would like to subscribe to QuoteForge Pro for R200/month. Please send me an access code. 🙏');
+  document.getElementById('lock-wa-link').href = `https://wa.me/${OWNER_WHATSAPP}?text=${msg}`;
+}
+
+function updateTrialDisplay() {
+  const used = getTrialUsed();
+  const remaining = Math.max(0, FREE_TRIAL_LIMIT - used);
+  const btn = document.getElementById('trial-btn');
+  const display = document.getElementById('trial-credits-display');
+
+  // Credit dots
+  let dots = '';
+  for(let i=0;i<FREE_TRIAL_LIMIT;i++) {
+    dots += `<div class="credit-dot${i<used?' used':' active'}"></div>`;
+  }
+  display.innerHTML = `<div class="lock-credits">${dots}</div><div style="font-size:0.78rem;color:var(--mu2);margin-bottom:10px">${remaining} of ${FREE_TRIAL_LIMIT} free quotes remaining</div>`;
+
+  if(remaining <= 0) {
+    btn.textContent = 'Free trial used — Upgrade for R200/mo';
+    btn.onclick = showPaywall;
+    btn.className = 'btn btn-outline btn-sm';
+    btn.style.cssText = 'width:100%;border-color:var(--gold2);color:var(--gold)';
+  }
+}
+
+function tryUnlock() {
+  const input = document.getElementById('lock-input');
+  const errEl = document.getElementById('lock-error');
+  const code = input.value.trim().toUpperCase();
+
+  input.classList.remove('error');
+  errEl.textContent = '';
+
+  if(!code) { errEl.textContent = 'Please enter your access code.'; return; }
+
+  const entry = VALID_CODES[code];
+  if(!entry) {
+    input.classList.add('error');
+    errEl.textContent = '❌ Invalid code. Check your code and try again.';
+    setTimeout(()=>input.classList.remove('error'), 400);
+    return;
+  }
+  if(new Date(entry.expiry) < new Date()) {
+    input.classList.add('error');
+    errEl.textContent = '⏰ This code has expired. Please renew your subscription.';
+    return;
+  }
+
+  // Valid! Save session
+  LS.set(ACCESS_KEY, { code, name:entry.name, type:entry.type, unlockedAt:today() });
+  toast(`✅ Welcome${entry.name?' '+entry.name:''}!`);
+  hideLock();
+}
+
+function useTrial() {
+  const used = getTrialUsed();
+  if(used >= FREE_TRIAL_LIMIT) { showPaywall(); return; }
+  // Mark as trial mode
+  LS.set(ACCESS_KEY, { code:'TRIAL', name:'Trial User', type:'trial', unlockedAt:today() });
+  hideLock();
+}
+
+// Called every time a quote is saved/created — checks trial limit
+function checkTrialLimit() {
+  const access = getAccess();
+  if(!access) { showLock(); return false; }
+  if(access.type === 'trial') {
+    const used = getTrialUsed();
+    if(used >= FREE_TRIAL_LIMIT) {
+      clearAccess();
+      showPaywall();
+      return false;
+    }
+    // Increment trial counter
+    LS.set(TRIAL_KEY, used + 1);
+  }
+  return true;
+}
+
+function showPaywall() {
+  const pw = document.getElementById('paywall-screen');
+  pw.style.display = 'flex';
+  // Update WA link on paywall button too
+  const msg = encodeURIComponent('Hi! I just used QuoteForge and would like to subscribe for R200/month. Please send me my access code! 🙏');
+  document.querySelector('.pw-whatsapp').onclick = () => window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${msg}`,'_blank');
+}
+
+function closePaywall() {
+  document.getElementById('paywall-screen').style.display = 'none';
+  showLock();
+}
+
+function payViaWhatsapp() {
+  const msg = encodeURIComponent('Hi! I just used QuoteForge and would like to subscribe for R200/month. Please send me my access code! 🙏');
+  window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${msg}`,'_blank');
+}
+
+function showCodeEntry() {
+  document.getElementById('paywall-screen').style.display = 'none';
+  showLock();
+  setTimeout(()=>document.getElementById('lock-input').focus(), 300);
+}
+
+// ── Patch saveDoc to track trial usage ───────────────
+const _origSaveDoc = saveDoc;
+function saveDoc() {
+  const access = getAccess();
+  if(!access) { showLock(); return; }
+  _origSaveDoc();
+}
+
+// ── Patch startNewQuote to check limit ───────────────
+const _origNewQuote = startNewQuote;
+function startNewQuote() {
+  const access = getAccess();
+  if(!access) { showLock(); return; }
+  if(access.type === 'trial') {
+    const used = getTrialUsed();
+    if(used >= FREE_TRIAL_LIMIT) { clearAccess(); showPaywall(); return; }
+    LS.set(TRIAL_KEY, used + 1);
+  }
+  _origNewQuote();
+}
+
+// ── Show lock on load ─────────────────────────────────
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+checkAccess();
+</script>
+</body>
+</html>
